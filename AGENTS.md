@@ -2,7 +2,7 @@
 /dotnet-aspnetcore-webapi 
 /dotnet-architecture-ddd-cqrs 
 
-SKILL PATH : C:\Users\Mohammad\.agents\skills
+SKILL PATH : %USERPROFILE%\.agents\skills
 
 AUTOMATIC DETECT AND USE ALL OF YOU NEED SKIILS FOR THIS PROJECT  
 
