@@ -48,6 +48,14 @@ Uninstall:
 dotnet tool uninstall -g LiveServer
 ```
 
+On Windows (Git Bash), Linux, and macOS, you can do the same packaging and tool installation in one step with the included shell script:
+
+```bash
+./InstallTool.sh
+```
+
+The script uninstalls any previous `LiveServer` tool, runs `dotnet pack`, installs the new package, checks `liveserver --version`, and writes all output to `update_liveserver.log`.
+
 ## Basic usage
 
 ```bash
