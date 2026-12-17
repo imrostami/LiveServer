@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LiveServer/LiveServer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LiveServer.Tests/LiveServer.Tests.csproj" />
+  </Folder>
+</Solution>

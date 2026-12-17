@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>LiveServer</RootNamespace>
+    <AssemblyName>liveserver</AssemblyName>
+
+    <!-- Global tool -->
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>liveserver</ToolCommandName>
+    <PackageId>LiveServer</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>LiveServer</Authors>
+    <Description>Lightweight cross-platform HTTP server for static websites and file browsing, distributed as a .NET global tool.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/example/LiveServer</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>liveserver;static;fileserver;http;kestrel;cli;tool</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="3.0.1" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <FrontendDirectory>$(MSBuildThisFileDirectory)..\..\frontend\</FrontendDirectory>
+  </PropertyGroup>
+
+  <!-- Build the Vue dashboard at build/release time and copy it into wwwroot. -->
+  <Target Name="BuildDashboard" BeforeTargets="Build" Condition="Exists('$(FrontendDirectory)package.json')">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(FrontendDirectory)" Condition="!Exists('$(FrontendDirectory)node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="$(FrontendDirectory)" />
+    <ItemGroup>
+      <_DashboardFiles Include="$(FrontendDirectory)dist\**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(MSBuildThisFileDirectory)wwwroot" />
+    <MakeDir Directories="$(MSBuildThisFileDirectory)wwwroot" />
+    <Copy SourceFiles="@(_DashboardFiles)" DestinationFiles="@(_DashboardFiles->'$(MSBuildThisFileDirectory)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="false" />
+  </Target>
+
+</Project>

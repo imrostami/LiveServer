@@ -1,0 +1,25 @@
+# Vibe-coding / agent tooling
+.agents/
+.claude/
+.freebuff/
+skill-lock
+skills-lock.json
+
+# Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# .NET build output
+bin/
+obj/
+*.nupkg
+nupkg/
+
+# IDE / OS
+.vs/
+.idea/
+.vscode/
+*.user
+Thumbs.db
+.DS_Store
