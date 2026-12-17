@@ -27,7 +27,7 @@ To build from source:
 
 ```bash
 git clone https://github.com/imrostami/LiveServer.git
-cd "Dotnet Live Server"
+cd "LiveServer"
 dotnet build
 dotnet pack src/LiveServer/LiveServer.csproj -c Release -o ./nupkg
 dotnet tool uninstall -g LiveServer
