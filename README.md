@@ -26,7 +26,7 @@ To build from source:
 ## Installation from source
 
 ```bash
-git clone <repository-url>
+git clone [<repository-url>](https://github.com/imrostami/LiveServer.git)
 cd "Dotnet Live Server"
 dotnet build
 dotnet pack src/LiveServer/LiveServer.csproj -c Release -o ./nupkg
