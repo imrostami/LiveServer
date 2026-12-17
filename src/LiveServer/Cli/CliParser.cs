@@ -55,7 +55,8 @@ public static class CliParser
 
         var rootOption = new Option<string?>("--root")
         {
-            Description = "Root directory"
+            Description = "Root directory",
+            DefaultValueFactory = _ => baseDefaults.RootPath
         };
 
         var modeOption = new Option<string>("--mode")
@@ -66,32 +67,38 @@ public static class CliParser
 
         var openOption = new Option<bool>("--open")
         {
-            Description = "Open browser on start"
+            Description = "Open browser on start",
+            DefaultValueFactory = _ => baseDefaults.Open
         };
 
         var browseOption = new Option<bool>("--browse")
         {
-            Description = "Enable directory browsing (static mode)"
+            Description = "Enable directory browsing (static mode)",
+            DefaultValueFactory = _ => baseDefaults.Browse
         };
 
         var spaOption = new Option<bool>("--spa")
         {
-            Description = "Enable SPA fallback"
+            Description = "Enable SPA fallback",
+            DefaultValueFactory = _ => baseDefaults.Spa
         };
 
         var quietOption = new Option<bool>("--quiet")
         {
-            Description = "Quiet mode"
+            Description = "Quiet mode",
+            DefaultValueFactory = _ => baseDefaults.Quiet
         };
 
         var noColorOption = new Option<bool>("--no-color")
         {
-            Description = "Disable colored output"
+            Description = "Disable colored output",
+            DefaultValueFactory = _ => baseDefaults.NoColor
         };
 
         var watchOption = new Option<bool>("--watch")
         {
-            Description = "Enable live reload (static mode only)"
+            Description = "Enable live reload (static mode only)",
+            DefaultValueFactory = _ => baseDefaults.Watch
         };
 
         var watchIgnoreOption = new Option<string>("--watch-ignore")
@@ -108,7 +115,8 @@ public static class CliParser
 
         var noCssHotOption = new Option<bool>("--no-css-hot-reload")
         {
-            Description = "Disable CSS hot reload"
+            Description = "Disable CSS hot reload",
+            DefaultValueFactory = _ => !baseDefaults.CssHotReload
         };
 
         var allowDownloadOption = new Option<bool>("--allow-download")
