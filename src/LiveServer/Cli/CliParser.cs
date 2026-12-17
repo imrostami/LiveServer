@@ -201,9 +201,9 @@ public static class CliParser
 
         var port = parseResult.GetValue(portOption);
 
-        if (port < 1 || port > 65535)
+        if (port < 0 || port > 65535)
         {
-            error = "Port must be between 1 and 65535.";
+            error = "Port must be between 0 and 65535.";
             return new CliOptions();
         }
 

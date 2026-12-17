@@ -16,7 +16,7 @@ public static class LiveReloadEndpoints
             context.Response.Headers.Connection = "keep-alive";
 
             var id = Guid.NewGuid().ToString();
-            hub.Add(id, context.Response);
+            hub.Add(id, context);
 
             try
             {

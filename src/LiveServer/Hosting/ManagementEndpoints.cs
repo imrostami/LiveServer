@@ -28,6 +28,7 @@ public static class ManagementEndpoints
     {
         var fileServerSettings = app.Services.GetRequiredService<FileServerSettings>();
         var metrics = app.Services.GetRequiredService<MetricsService>();
+        var addressState = app.Services.GetRequiredService<ServerAddressState>();
 
         app.MapGet("/", () => Results.Redirect(BasePath + "/"));
 
@@ -51,7 +52,7 @@ public static class ManagementEndpoints
             var status = new ServerStatusDto(
                 options.Mode,
                 root,
-                options.Port,
+                addressState.Port,
                 options.Host,
                 options.Watch,
                 hub?.ClientCount ?? 0,
@@ -77,10 +78,10 @@ public static class ManagementEndpoints
                 RuntimeInformation.FrameworkDescription,
                 RuntimeInformation.OSDescription,
                 uptimeSeconds,
-                options.Port,
+                addressState.Port,
                 options.Mode,
-                ServerAddresses.GetLocalUrl(options.Port),
-                ServerAddresses.GetNetworkUrls(options.Port));
+                ServerAddresses.GetLocalUrl(addressState.Port),
+                ServerAddresses.GetNetworkUrls(addressState.Port));
 
             return Results.Json(info);
         });

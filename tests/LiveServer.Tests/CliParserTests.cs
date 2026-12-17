@@ -19,7 +19,7 @@ public class CliParserTests
     [Fact]
     public void Parse_InvalidPort_Error()
     {
-        CliParser.Parse(new[] { "--port", "0" }, out _, out _, out var err);
+        CliParser.Parse(new[] { "--port", "70000" }, out _, out _, out var err);
         Assert.NotNull(err);
     }
 

@@ -3,6 +3,7 @@ using LiveServer.Hosting;
 using LiveServer.Infrastructure;
 using LiveServer.ServiceCollectionExtensions;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
 
 namespace LiveServer.Application;
 
@@ -35,10 +36,20 @@ public static class LiveServerHost
 
         builder.WebHost.UseUrls(hostUrl + ":" + options.Port);
 
+        builder.Services.Configure<HostOptions>(options =>
+        {
+            options.ShutdownTimeout = TimeSpan.FromSeconds(2);
+        });
+
         builder.Services
             .AddLiveServerCli(options, printer)
             .AddFileBrowser()
-            .AddFileServer(options);
+            .AddFileServer(options)
+            .AddSingleton(new ServerAddressState
+            {
+                Host = options.Host,
+                Port = options.Port
+            });
 
         if (options.Watch)
         {
@@ -48,6 +59,15 @@ public static class LiveServerHost
         var app = builder.Build();
 
         app.Lifetime.ApplicationStopped.Register(configurationFileProvider.Dispose);
+
+        if (options.Watch)
+        {
+            var hub = app.Services.GetService<LiveServer.Watch.LiveReloadHub>();
+            if (hub is not null)
+            {
+                app.Lifetime.ApplicationStopping.Register(hub.DisconnectAll);
+            }
+        }
 
         if (options.Mode == "files")
         {

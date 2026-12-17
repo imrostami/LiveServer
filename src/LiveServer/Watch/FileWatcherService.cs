@@ -1,4 +1,5 @@
 using System.IO;
+using System.Threading;
 using System.Threading.Channels;
 
 namespace LiveServer.Watch;
@@ -16,7 +17,7 @@ public sealed record WatchEvent(
     WatchChangeKind Kind,
     DateTimeOffset Timestamp);
 
-public sealed class FileWatcherService : IDisposable
+public sealed class FileWatcherService : IAsyncDisposable, IDisposable
 {
     private readonly WatchOptions _options;
     private readonly string _root;
@@ -28,8 +29,10 @@ public sealed class FileWatcherService : IDisposable
     private readonly Dictionary<string, DateTimeOffset> _lastEvent =
         new(StringComparer.OrdinalIgnoreCase);
     private readonly object _lock = new();
+    private readonly object _disposeLock = new();
     private FileSystemWatcher? _watcher;
-    private bool _disposed;
+    private volatile bool _disposed;
+    private int _disposeState;
 
     public event Action<WatchEvent>? Changed;
 
@@ -52,12 +55,12 @@ public sealed class FileWatcherService : IDisposable
                 SingleWriter = false
             });
 
-        _processor = Task.Run(ProcessLoopAsync);
+        _processor = Task.Run(ProcessLoopAsync, _cts.Token);
     }
 
     public void Start()
     {
-        if (_watcher is not null)
+        if (_watcher is not null || _disposed)
         {
             return;
         }
@@ -84,6 +87,22 @@ public sealed class FileWatcherService : IDisposable
         watcher.EnableRaisingEvents = true;
 
         _watcher = watcher;
+    }
+
+    public void Stop()
+    {
+        if (_watcher is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _watcher.EnableRaisingEvents = false;
+        }
+        catch (ObjectDisposedException)
+        {
+        }
     }
 
     private void Enqueue(string fullPath, WatchChangeKind kind)
@@ -138,26 +157,44 @@ public sealed class FileWatcherService : IDisposable
         var pending = new Dictionary<string, WatchEvent>(
             StringComparer.OrdinalIgnoreCase);
 
-        while (await _channel.Reader.WaitToReadAsync(_cts.Token))
+        try
         {
-            while (_channel.Reader.TryRead(out var watchEvent))
+            while (await _channel.Reader.WaitToReadAsync(_cts.Token))
             {
-                pending[watchEvent.RelativePath] = watchEvent;
+                DrainPending(pending);
+
+                await Task.Delay(_options.DebounceMs, _cts.Token);
+
+                DrainPending(pending);
+
+                foreach (var entry in pending.Values.ToArray())
+                {
+                    try
+                    {
+                        Changed?.Invoke(entry);
+                    }
+                    catch
+                    {
+                    }
+                }
+
+                pending.Clear();
             }
+        }
+        catch (OperationCanceledException)
+        when (_cts.IsCancellationRequested)
+        {
+        }
+        catch (ChannelClosedException)
+        {
+        }
+    }
 
-            await Task.Delay(_options.DebounceMs, _cts.Token);
-
-            while (_channel.Reader.TryRead(out var watchEvent))
-            {
-                pending[watchEvent.RelativePath] = watchEvent;
-            }
-
-            foreach (var entry in pending)
-            {
-                Changed?.Invoke(entry.Value);
-            }
-
-            pending.Clear();
+    private void DrainPending(Dictionary<string, WatchEvent> pending)
+    {
+        while (_channel.Reader.TryRead(out var watchEvent))
+        {
+            pending[watchEvent.RelativePath] = watchEvent;
         }
     }
 
@@ -209,22 +246,54 @@ public sealed class FileWatcherService : IDisposable
         return false;
     }
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposeState, 1) == 1)
         {
             return;
         }
 
-        _disposed = true;
+        lock (_disposeLock)
+        {
+            _disposed = true;
+        }
 
-        _watcher?.Dispose();
+        if (_watcher is not null)
+        {
+            try
+            {
+                _watcher.EnableRaisingEvents = false;
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+
+            _watcher.Dispose();
+            _watcher = null;
+        }
+
+        _channel.Writer.TryComplete();
 
         _cts.Cancel();
 
-        _processor.Wait(TimeSpan.FromSeconds(2));
+        try
+        {
+            await _processor.ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        when (_cts.IsCancellationRequested)
+        {
+        }
+        catch (Exception)
+        {
+        }
 
         _cts.Dispose();
+    }
+
+    public void Dispose()
+    {
+        DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
 
     private static string[] SplitList(string value)
