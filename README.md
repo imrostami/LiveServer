@@ -179,7 +179,7 @@ Example `liveserver.json`:
 
 If no config file and no CLI arguments are provided, defaults are used.
 
-## Live reload
+## Live reload (Static Mode Only) 
 
 ```bash
 liveserver --watch
