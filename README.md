@@ -1,5 +1,8 @@
 # LiveServer
 
+
+<img src="docs/images/LSERVER_text.webp" alt="dotnet web server - live server" width="300"/>
+
 ![LIVE SERVER](docs/images/liveserver.png)
 
 LiveServer is a lightweight, cross-platform HTTP server distributed as a .NET global tool. Serve static websites or browse/download files from any local directory with a single command.
